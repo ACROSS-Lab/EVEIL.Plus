@@ -3218,8 +3218,8 @@ Transform:
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 584310709}
   - {fileID: 53144943}
+  - {fileID: 584310709}
   m_Father: {fileID: 993074371}
   m_LocalEulerAnglesHint: {x: 0, y: -37.227, z: 0}
 --- !u!1 &475481526
@@ -7949,6 +7949,22 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 865100551973443315, guid: ee759962537907145b5d89a54cba5c62, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1934812408079291284, guid: ee759962537907145b5d89a54cba5c62, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1934812408079291284, guid: ee759962537907145b5d89a54cba5c62, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1934812408079291284, guid: ee759962537907145b5d89a54cba5c62, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1934812408079291284, guid: ee759962537907145b5d89a54cba5c62, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}

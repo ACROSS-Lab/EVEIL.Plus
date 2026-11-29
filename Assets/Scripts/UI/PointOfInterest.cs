@@ -25,9 +25,9 @@ public class PointOfInterest : MonoBehaviour
     [SerializeField] GameObject farMarker;
     [SerializeField] float heightOffset = 1.5f;
 
-    [Header("Far Marker Pollutant")]
-    [Tooltip("Optional. TagDisplay placed as a child of the Far Marker. It shows the pollutant once it has been found (tag validated).")]
-    [SerializeField] TagDisplay farTagDisplay;
+    // [Header("Far Marker Pollutant")]
+    // [Tooltip("Optional. TagDisplay placed as a child of the Far Marker. It shows the pollutant once it has been found (tag validated).")]
+    // [SerializeField] TagDisplay farTagDisplay;
 
     [Header("Proximity Trigger Distance")]
     [SerializeField] float triggerDistance = 3f;
@@ -39,7 +39,6 @@ public class PointOfInterest : MonoBehaviour
     [SerializeField] float scannedMarkerFadeDuration = 1.5f;
 
     [Header("Tags & Validation")]
-    [SerializeField] TagData emptyTagData;
     [SerializeField] TagData[] availableTags;
     [Tooltip("Tags required as correct answers. All valid tags assigned here must be selected to complete this POI.")]
     [SerializeField] TagData[] validTags;
@@ -59,6 +58,11 @@ public class PointOfInterest : MonoBehaviour
     [Tooltip("Speed of the idle bobbing motion.")]
     [SerializeField] float idleBobSpeed = 1.5f;
 
+    [Header("Progress Counter (Far Marker)")]
+    [Tooltip("LocalizedKey on the counter pill. Its text component must be assigned. Text: 'Pollutant found: {0} out of {1}'.")]
+    [SerializeField] LocalizedKey progressCounterKey;
+    [SerializeField] Color progressCompleteColor = new Color(0.33f, 0.73f, 0f, 1f);
+    
     /// <summary>Triggered when an option is confirmed, and when the selection is cleared after an incorrect answer.</summary>
     public event Action<PointOfInterest> OnTagChanged;
     public event Action<PointOfInterest> OnScanCompleted;
@@ -127,13 +131,14 @@ public class PointOfInterest : MonoBehaviour
         FindOrValidateReferences();
         SetupCanvasPositionAndBob();
         SetupLocalization();
+        RefreshProgressCounter();
         SetupTagCarousel();
 
         // Canvas components must be off initially before any interaction
         SetCanvasSubComponentsActive(false);
 
         // The pollutant is hidden on the far marker until it has been found
-        RefreshFarTagDisplay();
+        // RefreshFarTagDisplay();
     }
 
     void Start()
@@ -220,7 +225,7 @@ public class PointOfInterest : MonoBehaviour
     {
         if (tagCarousel != null)
         {
-            tagCarousel.Initialize(availableTags, emptyTagData, RequiredTagCount);
+            tagCarousel.Initialize(availableTags);
             tagCarousel.OnOptionConfirmed += HandleOptionConfirmed;
             tagCarousel.OnIncorrectFeedbackFinished += HandleIncorrectFeedbackFinished;
         }
@@ -238,24 +243,24 @@ public class PointOfInterest : MonoBehaviour
     /// hides it otherwise. The display should be a child of the far marker so it
     /// follows the far marker visibility (only visible when the player is far).
     /// </summary>
-    void RefreshFarTagDisplay()
-    {
-        if (farTagDisplay == null)
-            return;
-
-        if (isTagValidated)
-        {
-            List<TagData> foundTags = GetFoundTagDataList();
-            if (foundTags.Count > 0)
-            {
-                farTagDisplay.SetMultipleData(foundTags);
-                farTagDisplay.gameObject.SetActive(true);
-                return;
-            }
-        }
-
-        farTagDisplay.gameObject.SetActive(false);
-    }
+    // void RefreshFarTagDisplay()
+    // {
+    //     if (farTagDisplay == null)
+    //         return;
+    //
+    //     if (isTagValidated)
+    //     {
+    //         List<TagData> foundTags = GetFoundTagDataList();
+    //         if (foundTags.Count > 0)
+    //         {
+    //             farTagDisplay.SetMultipleData(foundTags);
+    //             farTagDisplay.gameObject.SetActive(true);
+    //             return;
+    //         }
+    //     }
+    //
+    //     farTagDisplay.gameObject.SetActive(false);
+    // }
 
     public void CompleteScan()
     {
@@ -269,6 +274,11 @@ public class PointOfInterest : MonoBehaviour
         if (audioSource != null && validationSFX != null)
         {
             audioSource.PlayOneShot(validationSFX);
+        }
+        
+        if (farMarker != null)
+        {
+            farMarker.SetActive(true);
         }
 
         PlayScannedMarkerAnimation();
@@ -319,30 +329,11 @@ public class PointOfInterest : MonoBehaviour
 
     void UpdateProximityDisplay(bool inRange)
     {
-        if (!isScanned)
+        bool showPie = isScanned && inRange;
+
+        if (tagCarousel != null && tagCarousel.gameObject.activeSelf != showPie)
         {
-            if (tagCarousel != null && tagCarousel.gameObject.activeSelf)
-            {
-                tagCarousel.gameObject.SetActive(false);
-            }
-
-            if (farMarker != null && farMarker.activeSelf)
-            {
-                farMarker.SetActive(false);
-            }
-
-            return;
-        }
-
-        // Once scanned: close proximity shows the pie menu, far distance shows FarMarker
-        if (tagCarousel != null && tagCarousel.gameObject.activeSelf != inRange)
-        {
-            tagCarousel.gameObject.SetActive(inRange);
-        }
-
-        if (farMarker != null && farMarker.activeSelf == inRange)
-        {
-            farMarker.SetActive(!inRange);
+            tagCarousel.gameObject.SetActive(showPie);
         }
     }
 
@@ -467,10 +458,10 @@ public class PointOfInterest : MonoBehaviour
 
                 if (tagCarousel != null)
                 {
-                    tagCarousel.ShowCorrectFeedback(GetFoundTagDataList());
+                    tagCarousel.ShowCorrectFeedback(foundTagIndices);
                 }
 
-                RefreshFarTagDisplay();
+                // RefreshFarTagDisplay();
 
                 OnTagValidated?.Invoke(this);
             }
@@ -478,7 +469,7 @@ public class PointOfInterest : MonoBehaviour
             {
                 if (tagCarousel != null)
                 {
-                    tagCarousel.MarkOptionFound(optionIndex, RemainingTagCount, RequiredTagCount, foundTagIndices.Count);
+                    tagCarousel.MarkOptionFound(optionIndex);
                 }
                 if (foundTagIndices.Count == 1)
                 {
@@ -498,7 +489,8 @@ public class PointOfInterest : MonoBehaviour
                 audioSource.PlayOneShot(incorrectSFX);
             }
         }
-
+        
+        RefreshProgressCounter();
         OnValidateButtonPressed?.Invoke(this);
     }
 
@@ -560,10 +552,12 @@ public class PointOfInterest : MonoBehaviour
 
         if (tagCarousel != null)
         {
-            tagCarousel.SetValidated(validated, GetFoundTagDataList(), RequiredTagCount);
+            tagCarousel.SetValidated(validated, foundTagIndices);
+            
         }
-
-        RefreshFarTagDisplay();
+        
+        RefreshProgressCounter();
+        // RefreshFarTagDisplay();
 
         if (validated)
         {
@@ -573,5 +567,23 @@ public class PointOfInterest : MonoBehaviour
         {
             OnTagValidationCancelled?.Invoke(this);
         }
+    }
+    
+    void RefreshProgressCounter()
+    {
+        if (progressCounterKey == null)
+            return;
+
+        string found = foundTagIndices.Count.ToString();
+        string total = RequiredTagCount.ToString();
+
+        if (isTagValidated)
+        {
+            string hex = ColorUtility.ToHtmlStringRGB(progressCompleteColor);
+            found = $"<color=#{hex}>{found}</color>";
+            total = $"<color=#{hex}>{total}</color>";
+        }
+
+        progressCounterKey.SetFormatArguments(new object[] { found, total });
     }
 }

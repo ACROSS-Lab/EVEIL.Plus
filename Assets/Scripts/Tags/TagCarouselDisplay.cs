@@ -94,6 +94,8 @@ public class TagCarouselDisplay : MonoBehaviour
         public Vector3 BaseScale;
         public readonly GraphicSet Colors = new GraphicSet();
 
+        public TagDisplay Display;
+
         // Fixed detection zone, the only raycast target of the option
         public Image HitImage;
         public Button HitButton;
@@ -183,17 +185,20 @@ public class TagCarouselDisplay : MonoBehaviour
     [SerializeField] float optionsHideDuration = 0.2f;
 
     [Header("Validation Result Feedback")]
-    [Tooltip("Tint of the center when the answer is correct.")]
-    [SerializeField] Color correctFeedbackColor = new Color(0.2f, 0.85f, 0.3f, 1f);
     [Tooltip("Tint of the center when the answer is incorrect.")]
     [SerializeField] Color incorrectFeedbackColor = new Color(0.9f, 0.25f, 0.2f, 1f);
-    [Tooltip("If false, the center is not tinted when the answer is correct.")]
-    [SerializeField] bool tintCenterOnCorrect = true;
     [Tooltip("Scale punch multiplier of the center when the feedback appears.")]
     [SerializeField] float feedbackPunchScale = 1.25f;
     [SerializeField] float feedbackPunchDuration = 0.3f;
     [Tooltip("Time in seconds an incorrect answer stays in the center before everything resets.")]
     [SerializeField] float incorrectDisplayDuration = 2f;
+    
+    [Header("Validated Layout")]
+    [Tooltip("Angle of the first found option once everything is found. 135 = top left.")]
+    [SerializeField] float validatedStartAngle = 135f;
+    [Tooltip("Distance from the middle when several found options are grouped.")]
+    [SerializeField] float validatedRadius = 50f;
+    [SerializeField] float validatedMoveDuration = 0.4f;
 
     /// <summary>Triggered when an option has been held long enough. The parameter is the index in the available tags.</summary>
     public event Action<int> OnOptionConfirmed;
@@ -205,11 +210,6 @@ public class TagCarouselDisplay : MonoBehaviour
     readonly HashSet<int> lockedOptionIndices = new HashSet<int>();
 
     TagData[] tags;
-    TagData emptyData;
-
-    int totalRequiredCount = 1;
-    int remainingRequiredCount = 1;
-    int foundCount = 0;
 
     GameObject centerInstance;
     RectTransform centerRect;
@@ -277,7 +277,7 @@ public class TagCarouselDisplay : MonoBehaviour
     // ---------------------------------------------------------------------
 
     /// <summary>Builds the pie menu: the empty tag in the center and one option per available tag around it.</summary>
-    public void Initialize(TagData[] availableTags, TagData emptyTagData, int requiredCount = 1)
+    public void Initialize(TagData[] availableTags)
     {
         if (itemsContainer == null || itemPrefab == null)
         {
@@ -289,11 +289,6 @@ public class TagCarouselDisplay : MonoBehaviour
         ClearAll();
 
         tags = availableTags;
-        emptyData = emptyTagData;
-        totalRequiredCount = Mathf.Max(1, requiredCount);
-        remainingRequiredCount = totalRequiredCount;
-        foundCount = 0;
-
         state = State.Idle;
         holdingIndex = hoveredIndex = -1;
 
@@ -306,12 +301,9 @@ public class TagCarouselDisplay : MonoBehaviour
     /// Marks a single option as found when there are still more correct tags to discover.
     /// Locks/hides the confirmed option and updates the center prompt count.
     /// </summary>
-    public void MarkOptionFound(int availableIndex, int remainingCount, int totalCount, int currentFoundCount)
+    public void MarkOptionFound(int availableIndex)
     {
         lockedOptionIndices.Add(availableIndex);
-        remainingRequiredCount = Mathf.Max(0, remainingCount);
-        totalRequiredCount = Mathf.Max(1, totalCount);
-        foundCount = Mathf.Max(0, currentFoundCount);
 
         holdingIndex = hoveredIndex = -1;
         SetHoldProgress(0f);
@@ -321,78 +313,107 @@ public class TagCarouselDisplay : MonoBehaviour
         {
             OptionItem option = options[availableIndex];
             SetHitActive(option, false);
-            option.Rect.DOScale(option.BaseScale, hoverDuration);
-            option.Group.DOFade(1f, hoverDuration);
-            option.Colors.Apply(correctFeedbackColor, false, true, 1f, 0.25f);
+            option.Display.ShowFound(true);
+
+            option.Rect.DOKill();
+            option.Group.DOKill();
+            option.Rect.localScale = option.BaseScale;
+            option.Rect.anchoredPosition = option.BasePos;
+            option.Group.alpha = 1f;
+
+            if (feedbackPunchDuration > 0f)
+                option.Rect.DOPunchScale(option.BaseScale * (feedbackPunchScale - 1f), feedbackPunchDuration, 1, 0.5f);
         }
 
         ApplyHoverStyles(true);
-
-        if (centerRect != null)
-        {
-            SetCenter(emptyData);
-            centerRect.DOKill();
-            centerRect.localScale = centerBaseScale;
-
-            if (feedbackPunchDuration > 0f)
-            {
-                centerRect.DOPunchScale(centerBaseScale * (feedbackPunchScale - 1f), feedbackPunchDuration, 1, 0.5f);
-            }
-        }
     }
 
-    /// <summary>Shows the given tag in the center, hides the options and locks the pie menu.</summary>
-    public void ShowCorrectFeedback(int availableIndex)
-    {
-        EnterResult(State.Validated, availableIndex, tintCenterOnCorrect, correctFeedbackColor);
-    }
-
-    /// <summary>Shows all validated tags in the center, hides the options and locks the pie menu.</summary>
-    public void ShowCorrectFeedback(IReadOnlyList<TagData> validatedTags)
-    {
-        EnterMultipleResult(State.Validated, validatedTags, tintCenterOnCorrect, correctFeedbackColor);
-    }
+    public void ShowCorrectFeedback(IReadOnlyList<int> foundIndices) => EnterValidated(foundIndices);
 
     /// <summary>Shows the given tag in red in the center, hides the options, then resets the pie menu after a delay.</summary>
     public void ShowIncorrectFeedback(int availableIndex)
     {
-        EnterResult(State.Incorrect, availableIndex, true, incorrectFeedbackColor);
+        KillIncorrectTimer();
+
+        state = State.Incorrect;
+        holdingIndex = hoveredIndex = -1;
+        SetHoldProgress(0f);
+        StopHoldFeedback();
+
+        TagData wrong = tags != null && availableIndex >= 0 && availableIndex < tags.Length
+            ? tags[availableIndex]
+            : null;
+
+        centerDisplay.ShowAnswer(wrong, incorrectFeedbackColor);
+        centerInstance.SetActive(true);
+
+        centerRect.DOKill();
+        centerRect.localScale = centerBaseScale;
+
+        if (feedbackPunchDuration > 0f)
+        {
+            centerRect.DOPunchScale(centerBaseScale * (feedbackPunchScale - 1f), feedbackPunchDuration, 1, 0.5f);
+        }
+
+        HideOptions();
         incorrectTimer = DOVirtual.DelayedCall(incorrectDisplayDuration, OnIncorrectFinished);
     }
 
-    /// <summary>Locks the pie menu on the validated tag, or unlocks it and returns to the initial state.</summary>
-    public void SetValidated(bool validated, int availableIndex = -1)
+    public void SetValidated(bool validated, IReadOnlyList<int> foundIndices)
     {
-        if (validated)
-        {
-            ShowCorrectFeedback(availableIndex);
-        }
+        if (validated) EnterValidated(foundIndices);
         else
         {
             lockedOptionIndices.Clear();
-            remainingRequiredCount = totalRequiredCount;
-            foundCount = 0;
             ResetToInitial(true);
         }
     }
 
-    /// <summary>Locks the pie menu on multiple validated tags, or unlocks it and returns to the initial state.</summary>
-    public void SetValidated(bool validated, IReadOnlyList<TagData> validatedTags, int requiredCount)
+    void EnterValidated(IReadOnlyList<int> foundIndices)
     {
-        totalRequiredCount = Mathf.Max(1, requiredCount);
+        KillIncorrectTimer();
+        state = State.Validated;
+        holdingIndex = hoveredIndex = -1;
+        SetHoldProgress(0f);
+        StopHoldFeedback();
 
-        if (validated)
+        // The center disappears
+        if (centerRect != null)
         {
-            remainingRequiredCount = 0;
-            foundCount = totalRequiredCount;
-            ShowCorrectFeedback(validatedTags);
+            centerRect.DOKill();
+            centerRect.DOScale(0f, optionsHideDuration).SetEase(Ease.InBack)
+                .OnComplete(() => centerInstance.SetActive(false));
         }
-        else
+
+        // Found options regroup around the middle, the others disappear
+        List<int> found = new List<int>(foundIndices);
+        int n = found.Count;
+        float r = n > 1 ? validatedRadius * Mathf.Max(1f, n / 2f) : 0f;
+
+        for (int i = 0; i < options.Count; i++)
         {
-            lockedOptionIndices.Clear();
-            remainingRequiredCount = totalRequiredCount;
-            foundCount = 0;
-            ResetToInitial(true);
+            OptionItem option = options[i];
+            option.Rect.DOKill();
+            option.Group.DOKill();
+            SetHitActive(option, false);
+
+            int slot = found.IndexOf(i);
+            if (slot < 0)
+            {
+                option.Rect.DOScale(0f, optionsHideDuration).SetEase(Ease.InBack);
+                option.Group.DOFade(0f, optionsHideDuration);
+                continue;
+            }
+
+            lockedOptionIndices.Add(i);
+            option.Display.ShowFound(true);
+
+            float angle = (validatedStartAngle - slot * 360f / n) * Mathf.Deg2Rad;
+            Vector2 target = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r;
+
+            option.Rect.DOScale(option.BaseScale, validatedMoveDuration).SetEase(Ease.OutBack);
+            option.Rect.DOAnchorPos(target, validatedMoveDuration).SetEase(Ease.OutBack);
+            option.Group.DOFade(1f, validatedMoveDuration);
         }
     }
 
@@ -464,19 +485,19 @@ public class TagCarouselDisplay : MonoBehaviour
         centerRect.anchoredPosition = Vector2.zero;
         centerBaseScale = centerRect.localScale;
 
-        // The fill is assigned on the TagDisplay of the center prefab
-        // holdFill = centerDisplay.HoldFill;
-        // if (holdFill != null) holdFill.type = Image.Type.Filled;
-        // else Debug.LogWarning("TagCarouselDisplay: no Hold Fill assigned on the TagDisplay of the center prefab.", this);
-
-        SetHoldProgress(0f);
-        SetCenter(emptyData);
+        ShowCenterPrompt();
+    }
+    
+    void ShowCenterPrompt()
+    {
+        centerDisplay.ShowNeutral();
+        centerInstance.SetActive(true);
     }
 
     void BuildOptions()
     {
         int count = tags != null ? tags.Length : 0;
-
+            
         for (int i = 0; i < count; i++)
         {
             RectTransform rect = CreateItem(itemPrefab, itemsContainer, out TagDisplay display);
@@ -494,7 +515,8 @@ public class TagCarouselDisplay : MonoBehaviour
                 Group = group,
                 BaseScale = rect.localScale,
                 BasePos = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius,
-                HoldFill = display.HoldFill
+                HoldFill = display.HoldFill,
+                Display = display
             };
 
             if (option.HoldFill != null)
@@ -663,12 +685,13 @@ public class TagCarouselDisplay : MonoBehaviour
             if (lockedOptionIndices.Contains(i))
             {
                 SetHitActive(option, false);
-                option.Colors.Apply(correctFeedbackColor, false, true, 1f, 0f);
+                option.Display.ShowFound(true);
                 option.Rect.localScale = option.BaseScale;
                 option.Group.alpha = 1f;
                 continue;
             }
-
+            
+            option.Display.ShowFound(false);
             SetHitActive(option, true);
 
             if (animate)
@@ -788,76 +811,6 @@ public class TagCarouselDisplay : MonoBehaviour
     // Center display and results
     // ---------------------------------------------------------------------
 
-    // Shows the tag in the center with its original colors, passing {0}=remaining, {1}=total, {2}=found.
-    void SetCenter(TagData data)
-    {
-        centerDisplay.SetData(data, remainingRequiredCount, totalRequiredCount, foundCount);
-        centerDisplay.ShowNeutral();
-        centerInstance.SetActive(data != null);
-    }
-
-    void ShowInCenter(int index, bool tint, Color color)
-    {
-        bool validIndex = index >= 0 && tags != null && index < tags.Length && tags[index] != null;
-        if (validIndex) centerDisplay.SetData(tags[index]);
-
-        centerDisplay.ShowResult(tint ? color : (Color?)null);
-        centerInstance.SetActive(true);
-
-        centerRect.DOKill();
-        centerRect.localScale = centerBaseScale;
-
-        if (feedbackPunchDuration > 0f)
-        {
-            centerRect.DOPunchScale(centerBaseScale * (feedbackPunchScale - 1f), feedbackPunchDuration, 1, 0.5f);
-        }
-    }
-
-    void ShowMultipleInCenter(IReadOnlyList<TagData> validatedTags, bool tint, Color color)
-    {
-        if (validatedTags != null && validatedTags.Count > 0)
-        {
-            centerDisplay.SetMultipleData(validatedTags);
-        }
-
-        centerDisplay.ShowResult(tint ? color : (Color?)null);
-        centerInstance.SetActive(true);
-
-        centerRect.DOKill();
-        centerRect.localScale = centerBaseScale;
-
-        if (feedbackPunchDuration > 0f)
-        {
-            centerRect.DOPunchScale(centerBaseScale * (feedbackPunchScale - 1f), feedbackPunchDuration, 1, 0.5f);
-        }
-    }
-
-    void EnterResult(State newState, int index, bool tint, Color color)
-    {
-        KillIncorrectTimer();
-
-        state = newState;
-        holdingIndex = hoveredIndex = -1;
-        SetHoldProgress(0f);
-        StopHoldFeedback();
-
-        if (centerInstance != null) ShowInCenter(index, tint, color);
-        HideOptions();
-    }
-
-    void EnterMultipleResult(State newState, IReadOnlyList<TagData> validatedTags, bool tint, Color color)
-    {
-        KillIncorrectTimer();
-
-        state = newState;
-        holdingIndex = hoveredIndex = -1;
-        SetHoldProgress(0f);
-        StopHoldFeedback();
-
-        if (centerInstance != null) ShowMultipleInCenter(validatedTags, tint, color);
-        HideOptions();
-    }
-
     void OnIncorrectFinished()
     {
         incorrectTimer = null;
@@ -882,7 +835,7 @@ public class TagCarouselDisplay : MonoBehaviour
         {
             centerRect.DOKill();
             centerRect.localScale = centerBaseScale;
-            SetCenter(emptyData);
+            ShowCenterPrompt();
         }
 
         ShowOptions(animate);

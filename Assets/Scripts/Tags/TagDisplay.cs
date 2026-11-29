@@ -11,7 +11,6 @@ public class TagDisplay : MonoBehaviour
     [SerializeField] public Image HoldFill;
 
     private LocalizedKey localizedKey;
-    private List<TagData> multipleTags;
 
     [Header("Pie center appearance")]
     [SerializeField] Image background;
@@ -19,10 +18,18 @@ public class TagDisplay : MonoBehaviour
     [SerializeField] Image gradient2;
     [SerializeField] TMP_Text inputHintLabel;
     [SerializeField] TMP_Text answerLabel;
+    
+    [Header("Option found appearance")]
+    [Tooltip("Rounded card background, shown by default.")]
+    [SerializeField] GameObject defaultVisual;
+    [Tooltip("Green circle, shown once the option has been found.")]
+    [SerializeField] GameObject foundVisual;
 
     Color backgroundBase = Color.white;
     Color gradient2Base = Color.white;
     bool cached;
+    
+    TagData answer;
     
 
     private void Awake()
@@ -32,7 +39,7 @@ public class TagDisplay : MonoBehaviour
 
     private void Start()
     {
-        RefreshMultipleTagsText();
+        if (localizedKey != null) localizedKey.UpdateText();
         LocalizationManager.OnLanguageChanged += OnLanguageChanged;
     }
 
@@ -43,18 +50,11 @@ public class TagDisplay : MonoBehaviour
 
     private void OnLanguageChanged()
     {
-        if (multipleTags != null && multipleTags.Count > 1)
-        {
-            RefreshMultipleTagsText();
-        }
-        else if (localizedKey != null)
-        {
-            localizedKey.UpdateText();
-        }
+        if (localizedKey != null) localizedKey.UpdateText();
 
-        if (answerLabel != null && answerLabel.gameObject.activeSelf && label != null)
+        if (answerLabel != null && answerLabel.gameObject.activeSelf)
         {
-            answerLabel.text = label.text;
+            RefreshAnswer();
         }
     }
 
@@ -88,67 +88,11 @@ public class TagDisplay : MonoBehaviour
         if (data == null) return;
 
         EnsureComponents();
-        multipleTags = null;
 
         if (localizedKey != null)
         {
             localizedKey.localizationKey = data.localizationKey;
             localizedKey.SetFormatArguments(formatArgs);
-        }
-    }
-
-    /// <summary>
-    /// Sets multiple tag datas on the display and joins their localized names with a line break.
-    /// </summary>
-    public void SetMultipleData(IReadOnlyList<TagData> datas)
-    {
-        if (datas == null || datas.Count == 0)
-            return;
-
-        if (datas.Count == 1)
-        {
-            SetData(datas[0]);
-            return;
-        }
-
-        EnsureComponents();
-
-        multipleTags = new List<TagData>(datas.Count);
-        for (int i = 0; i < datas.Count; i++)
-        {
-            if (datas[i] != null)
-            {
-                multipleTags.Add(datas[i]);
-            }
-        }
-
-        if (localizedKey != null)
-        {
-            localizedKey.localizationKey = string.Empty;
-        }
-
-        RefreshMultipleTagsText();
-    }
-
-    private void RefreshMultipleTagsText()
-    {
-        if (multipleTags == null || multipleTags.Count <= 1 || label == null || LocalizationManager.Instance == null)
-            return;
-
-        List<string> localizedNames = new List<string>(multipleTags.Count);
-        for (int i = 0; i < multipleTags.Count; i++)
-        {
-            if (multipleTags[i] != null)
-            {
-                localizedNames.Add(LocalizationManager.Instance.GetLocalizedValue(multipleTags[i].localizationKey));
-            }
-        }
-
-        label.text = string.Join("\n", localizedNames);
-
-        if (answerLabel != null && answerLabel.gameObject.activeSelf)
-        {
-            answerLabel.text = label.text;
         }
     }
 
@@ -174,25 +118,37 @@ public class TagDisplay : MonoBehaviour
         if (background != null) background.color = backgroundBase;
         if (gradient2 != null) gradient2.color = gradient2Base;
     }
-
-    public void ShowResult(Color? tint)
+    
+    public void ShowFound(bool found)
+    {
+        if (defaultVisual != null) defaultVisual.SetActive(!found);
+        if (foundVisual != null) foundVisual.SetActive(found);
+    }
+    
+    public void ShowAnswer(TagData data, Color tint)
     {
         CacheColors();
+        answer = data;
+        RefreshAnswer();
+
         SetActive(gradient1, false);
         SetActive(background, true);
         SetActive(gradient2, true);
 
-        if (answerLabel != null)
-        {
-            if (label != null) answerLabel.text = label.text;
-            answerLabel.gameObject.SetActive(true);
-        }
-
+        if (answerLabel != null) answerLabel.gameObject.SetActive(true);
         if (label != null) label.gameObject.SetActive(false);
         if (inputHintLabel != null) inputHintLabel.gameObject.SetActive(false);
 
         if (background != null) background.color = Tinted(backgroundBase, tint);
         if (gradient2 != null) gradient2.color = Tinted(gradient2Base, tint);
+    }
+    
+    void RefreshAnswer()
+    {
+        if (answerLabel == null || answer == null || LocalizationManager.Instance == null)
+            return;
+
+        answerLabel.text = LocalizationManager.Instance.GetLocalizedValue(answer.localizationKey);
     }
 
     static Color Tinted(Color baseColor, Color? tint)
