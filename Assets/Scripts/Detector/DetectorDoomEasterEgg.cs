@@ -31,7 +31,7 @@ public class DetectorDoomEasterEgg : MonoBehaviour
     [SerializeField] private DetectorController detectorController;
     [SerializeField] private Canvas scanningCanvas;
     [SerializeField] private MagicCam magicCam;
-    [SerializeField] private VRHandMenu vrHandMenu;
+    [SerializeField] private HandGuideMenu vrHandMenu;
     [SerializeField] private FlyHorizontally flyHorizontally;
 
     [Header("Display Output")]
@@ -123,18 +123,6 @@ public class DetectorDoomEasterEgg : MonoBehaviour
 
     void Awake()
     {
-        if (detectorController == null)
-            detectorController = GetComponent<DetectorController>();
-
-        if (magicCam == null)
-            magicCam = GetComponentInChildren<MagicCam>(true);
-
-        if (vrHandMenu == null)
-            vrHandMenu = FindAnyObjectByType<VRHandMenu>();
-
-        if (flyHorizontally == null)
-            flyHorizontally = FindAnyObjectByType<FlyHorizontally>();
-
         InitializeBlitMaterial();
     }
 
@@ -275,13 +263,11 @@ public class DetectorDoomEasterEgg : MonoBehaviour
 
     private void CheckActivationCombo()
     {
-        bool gripHeld = IsActionPressed(gripAction, 0.6f);
-        bool triggerHeld = IsActionPressed(triggerAction, 0.6f);
         bool aHeld = IsActionPressed(primaryButtonAction, 0.5f);
         bool bHeld = IsActionPressed(secondaryButtonAction, 0.5f);
 
-        // Can activate by holding either (Grip + Trigger) OR (A + B) for 3 seconds
-        bool isActivating = (gripHeld && triggerHeld) || (aHeld && bHeld);
+        // Can activate by holding (A + B) for 3 seconds
+        bool isActivating = aHeld && bHeld;
 
         if (isActivating)
         {

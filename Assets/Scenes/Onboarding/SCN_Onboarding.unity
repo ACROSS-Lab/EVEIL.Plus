@@ -1229,10 +1229,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d984d45f50e406b4ba7c852f83b3d192, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SequenceDirector
-  currentPlayMode: 0
+  currentPlayMode: 1
   allowPlayModeToggle: 0
   resetPlayModeAction: {fileID: -3446439100935378617, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  duoModeLanguage: English
+  duoModeLanguage: French
   sequenceSteps: []
   jumpToStepIndex: 0
   jumpToProgressCount: 0
@@ -3904,7 +3904,7 @@ GameObject:
   - component: {fileID: 512875032}
   - component: {fileID: 512875033}
   m_Layer: 0
-  m_Name: OnScanSuccess
+  m_Name: OnScanSuccess_Single
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3937,7 +3937,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26c36a0c9f578c34b9c1f52d15d5d4c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SequenceTrack
-  trackPlayMode: 0
+  trackPlayMode: 1
   triggerOnStart: 0
   canBeRepeated: 0
   selectionMode: 0
@@ -7311,6 +7311,61 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 075505f83c2bba84d8387e6e5a4feb34, type: 2}
   insertMode: 2
   discardMode: 2
+--- !u!1 &1081384001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1081384002}
+  - component: {fileID: 1081384003}
+  m_Layer: 0
+  m_Name: OnScanSuccess_Duo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1081384002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1081384001}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 3.90466, y: 0, z: 1.84836}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1471584463}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1081384003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1081384001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26c36a0c9f578c34b9c1f52d15d5d4c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SequenceTrack
+  trackPlayMode: 2
+  triggerOnStart: 0
+  canBeRepeated: 0
+  selectionMode: 0
+  avoidConsecutiveRepeat: 1
+  sequenceSteps:
+  - {fileID: 11400000, guid: cfafdf94931e4614aacb2de9a45de108, type: 2}
+  - {fileID: 11400000, guid: 99b9d7493690c94499076fde13d3018d, type: 2}
+  - {fileID: 11400000, guid: 6ad24a4f002380a4db0df9fd5fe9eb3c, type: 2}
+  insertMode: 2
+  discardMode: 2
 --- !u!1 &1092305238
 GameObject:
   m_ObjectHideFlags: 0
@@ -9621,6 +9676,7 @@ Transform:
   - {fileID: 2041590945}
   - {fileID: 1848327889}
   - {fileID: 512875032}
+  - {fileID: 1081384002}
   - {fileID: 820076821}
   - {fileID: 105190253}
   - {fileID: 1069653739}

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
-public class VRHandMenu : MonoBehaviour
+public class HandGuideMenu : MonoBehaviour
 {
     [Header("UI Elements")]
     [Tooltip("The Canvas or Panel GameObject to toggle on and off.")]

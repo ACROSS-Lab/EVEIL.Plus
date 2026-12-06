@@ -98,9 +98,17 @@ public class SequenceDirector : MonoBehaviour
     IEnumerator WaitForSceneLoad()
     {
         isReadyToProceed = false;
+        
         yield return new WaitUntil(() => (narrator = FindFirstObjectByType<Narrator>()) != null);
         yield return new WaitUntil(() => (player = FindFirstObjectByType<Player>()) != null);
         yield return new WaitUntil(() => (eventDirector = FindFirstObjectByType<EventDirector>()) != null);
+
+        if (player != null && currentPlayMode == PlayMode.Duo)
+        {
+            HandGuideMenu handGuideMenu = player.GetComponentInChildren<HandGuideMenu>();
+            if (handGuideMenu != null) handGuideMenu.enabled = false;
+        }
+
         isReadyToProceed = true;
     }
 

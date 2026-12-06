@@ -147,7 +147,6 @@ MonoBehaviour:
   pitch: 1
   pitchVariance: 0.106
   fadeOutOnStop: 0
-  fadeOutTime: 0.25
 --- !u!1 &122437459737937486
 GameObject:
   m_ObjectHideFlags: 0
@@ -12388,134 +12387,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &6576101209001587205
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6711951234860216094}
-  - component: {fileID: 7791096997293576364}
-  m_Layer: 0
-  m_Name: Guide
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6711951234860216094
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6576101209001587205}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0.161, y: 0.1277, z: -0.0541}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 931898102053475415}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &7791096997293576364
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6576101209001587205}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: af90e0f6b17adca40b859f6eb50d8b28, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VRHandMenu
-  menuCanvas: {fileID: 6214639175422754337}
-  AButton: {fileID: 4252211835927560559, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  BButton: {fileID: -1487968441076742229, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  GuideToggled:
-    m_PersistentCalls:
-      m_Calls: []
-  GuideOpened:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 9050966569330987371}
-        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-        m_MethodName: Play
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Opened
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 4893168886002869268}
-        m_TargetAssemblyTypeName: MaterialFloatTweener, Assembly-CSharp
-        m_MethodName: FadeIn
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 6227714291522385670}
-        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
-        m_MethodName: PlayOneShot
-        m_Mode: 2
-        m_Arguments:
-          m_ObjectArgument: {fileID: 8300000, guid: 9f9785ecd9d154b42b0d36ee4107f8f1, type: 3}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  GuideClosed:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 9050966569330987371}
-        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-        m_MethodName: Play
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Closed
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 4893168886002869268}
-        m_TargetAssemblyTypeName: MaterialFloatTweener, Assembly-CSharp
-        m_MethodName: FadeOut
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 6227714291522385670}
-        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
-        m_MethodName: PlayOneShot
-        m_Mode: 2
-        m_Arguments:
-          m_ObjectArgument: {fileID: 8300000, guid: 7fe80b1262c5ab448989209f33ffc428, type: 3}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
 --- !u!1 &7231481652922197333
 GameObject:
   m_ObjectHideFlags: 0
@@ -12867,7 +12738,7 @@ GameObject:
   - component: {fileID: 931898102053475415}
   - component: {fileID: 4186643594066672018}
   - component: {fileID: 2203582850201245648}
-  - component: {fileID: 1856383618689985839}
+  - component: {fileID: 468637827425591831}
   m_Layer: 0
   m_Name: Detector_Module
   m_TagString: Untagged
@@ -12893,7 +12764,6 @@ Transform:
   - {fileID: 4252294441922186000}
   - {fileID: 6380587300194560307}
   - {fileID: 5449855030135413293}
-  - {fileID: 6711951234860216094}
   - {fileID: 6827383611663764706}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: -25.635, y: -180, z: 0}
@@ -12970,7 +12840,7 @@ MonoBehaviour:
   onUndetection:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &1856383618689985839
+--- !u!114 &468637827425591831
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -12979,35 +12849,93 @@ MonoBehaviour:
   m_GameObject: {fileID: 8303866961996292299}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01547caa0adebc547a46683810bb9af5, type: 3}
+  m_Script: {fileID: 11500000, guid: af90e0f6b17adca40b859f6eb50d8b28, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DetectorDoomEasterEgg
-  detectorController: {fileID: 2203582850201245648}
-  scanningCanvas: {fileID: 5644621924428215923}
-  magicCam: {fileID: 4186643594066672018}
-  vrHandMenu: {fileID: 7791096997293576364}
-  flyHorizontally: {fileID: 0}
-  targetRenderTexture: {fileID: 8400000, guid: 1b04a2ca5fc1d414bba63d5b3d6bbfe2, type: 2}
-  customBlitMaterial: {fileID: 0}
-  doomBlitShader: {fileID: 4800000, guid: 22bc438f7e0b7af4e9678f0cd76a2391, type: 3}
-  screenRotation: 3
-  flipHorizontal: 0
-  flipVertical: 0
-  screenZoom: 1
-  aspectCorrection: 1.5
-  screenOffset: {x: 0, y: 0}
-  transitionEffect: 3
-  transitionDuration: 0.5
-  transitionSFX: {fileID: 0}
-  triggerAction: {fileID: 1895115000005906023, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  gripAction: {fileID: -6341550969895588263, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  thumbstickAction: {fileID: -1623746026655643991, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  thumbstickClickAction: {fileID: 3771059991691376096, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  primaryButtonAction: {fileID: -6305627974217658116, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  secondaryButtonAction: {fileID: -6801079488616616899, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  activationHoldTime: 3
-  exitHoldTime: 2
-  doomTargetFps: 35
+  m_EditorClassIdentifier: Assembly-CSharp::VRHandMenu
+  menuCanvas: {fileID: 6214639175422754337}
+  AButton: {fileID: 4252211835927560559, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  BButton: {fileID: -1487968441076742229, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  GuideToggled:
+    m_PersistentCalls:
+      m_Calls: []
+  GuideOpened:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 9050966569330987371}
+        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
+        m_MethodName: Play
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Opened
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 4893168886002869268}
+        m_TargetAssemblyTypeName: MaterialFloatTweener, Assembly-CSharp
+        m_MethodName: FadeIn
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 6227714291522385670}
+        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
+        m_MethodName: PlayOneShot
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: 9f9785ecd9d154b42b0d36ee4107f8f1, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  GuideClosed:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 9050966569330987371}
+        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
+        m_MethodName: Play
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Closed
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 4893168886002869268}
+        m_TargetAssemblyTypeName: MaterialFloatTweener, Assembly-CSharp
+        m_MethodName: FadeOut
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 6227714291522385670}
+        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
+        m_MethodName: PlayOneShot
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: 7fe80b1262c5ab448989209f33ffc428, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &8972422569400230634
 GameObject:
   m_ObjectHideFlags: 0
