@@ -105,8 +105,11 @@ public class SequenceDirector : MonoBehaviour
 
         if (player != null && currentPlayMode == PlayMode.Duo)
         {
-            HandGuideMenu handGuideMenu = player.GetComponentInChildren<HandGuideMenu>();
-            if (handGuideMenu != null) handGuideMenu.enabled = false;
+            HandGuideMenu handGuideMenu = player.GetComponentInChildren<HandGuideMenu>(true);
+            if (handGuideMenu != null) 
+            {
+                handGuideMenu.enabled = false;
+            }
         }
 
         isReadyToProceed = true;

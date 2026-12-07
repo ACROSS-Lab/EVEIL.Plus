@@ -1234,7 +1234,7 @@ MonoBehaviour:
   resetPlayModeAction: {fileID: -3446439100935378617, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   duoModeLanguage: French
   sequenceSteps: []
-  jumpToStepIndex: 0
+  jumpToStepIndex: 6
   jumpToProgressCount: 0
 --- !u!4 &94518217
 Transform:
@@ -13590,7 +13590,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
       propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
       propertyPath: onFirstUndetection.m_PersistentCalls.m_Calls.Array.size
@@ -13609,9 +13609,17 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
+      propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
       propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 512875033}
+    - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
+      propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 1081384003}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
       propertyPath: onFirstUndetection.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
       value: 1
@@ -13633,7 +13641,15 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
+      propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
       propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: TriggerAction
+      objectReference: {fileID: 0}
+    - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
+      propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
       value: TriggerAction
       objectReference: {fileID: 0}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
@@ -13653,6 +13669,10 @@ PrefabInstance:
       value: SequenceTrack, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
+      propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: SequenceTrack, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
       propertyPath: onFirstUndetection.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: SequenceTrack, Assembly-CSharp
       objectReference: {fileID: 0}
@@ -13662,6 +13682,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
       propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
+      propertyPath: onFirstDetection.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 9038717611972813344, guid: f25d301b26b9b7d4c9d183be6cca0d14, type: 3}
